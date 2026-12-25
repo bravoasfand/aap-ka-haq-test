@@ -1,3 +1,4 @@
+```yaml
 name: Android CI
 
 on:
@@ -11,23 +12,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Set up JDK
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Check Android Gradle wrapper
-        run: |
-          ls -la android/
-          test -f android/gradlew
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and sync Capacitor
+        run: npm run sync
+
+      - name: Check Gradle wrapper
+        run: test -f android/gradlew
 
       - name: Grant execute permission
         run: chmod +x android/gradlew
 
-      - name: Build APK
+      - name: Build Android APK
         working-directory: android
         run: ./gradlew assembleDebug
 
@@ -36,3 +48,4 @@ jobs:
         with:
           name: aap-ka-haq-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
+```
